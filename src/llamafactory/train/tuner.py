@@ -58,6 +58,9 @@ def _training_function(config: dict[str, Any]) -> None:
     if finetuning_args.pissa_convert:
         callbacks.append(PissaConvertCallback())
 
+    if finetuning_args.prometheus_export_metrics:
+        callbacks.append(PrometheusCallback(finetuning_args.prometheus_port))
+
     if finetuning_args.use_swanlab:
         callbacks.append(get_swanlab_callback(finetuning_args))
 

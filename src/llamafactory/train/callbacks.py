@@ -383,3 +383,42 @@ class ReporterCallback(TrainerCallback):
                     "generating_args": self.generating_args.to_dict(),
                 }
             )
+
+class PrometheusCallback(TrainerCallback):
+    """
+    A callback for sending metrics to Prometheus.
+    """
+
+    def __init__(self, prometheus_port: int) -> None:
+        from prometheus_client import CollectorRegistry, Gauge
+
+        self.prometheus_port = prometheus_port
+        self.registry = CollectorRegistry()
+        self.gauges = {}
+
+    def on_train_begin(
+        self,
+        args: "TrainingArguments",
+        state: "TrainerState",
+        control: "TrainerControl",
+        **kwargs,
+    ) -> None:
+        from prometheus_client import start_http_server
+        start_http_server(self.prometheus_port, registry=self.registry)
+
+    def on_log(
+        self,
+        args: "TrainingArguments",
+        state: "TrainerState",
+        control: "TrainerControl",
+        **kwargs,
+    ) -> None:
+        from prometheus_client import Gauge
+
+        for key, value in state.log_history[-1].items():
+            if isinstance(value, (int, float)):
+                if key not in self.gauges:
+                    self.gauges[key] = Gauge(
+                        key, "LLaMA Factory metric", registry=self.registry
+                    )
+                self.gauges[key].set(value)

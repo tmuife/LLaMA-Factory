@@ -513,6 +513,14 @@ class FinetuningArguments(
         default=False,
         metadata={"help": "Whether or not to compute effective tokens per second."},
     )
+    prometheus_export_metrics: bool = field(
+        default=False,
+        metadata={"help": "Whether or not to export metrics to Prometheus."},
+    )
+    prometheus_port: int = field(
+        default=8100,
+        metadata={"help": "The port to expose Prometheus metrics on."},
+    )
 
     def __post_init__(self):
         def split_arg(arg):
